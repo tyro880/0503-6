@@ -2,6 +2,19 @@
 
 一个简单的小旅馆房态管理系统，用于管理十几间客房的入住退房。
 
+## ⚡ 快速启动（Windows 推荐）
+
+直接双击以下两个脚本文件即可启动（无需记住命令）：
+
+| 脚本 | 功能 | 端口 |
+|------|------|------|
+| `启动后端.bat` | 启动 Spring Boot 后端服务 | 8080 |
+| `启动前端.bat` | 启动 Vue 3 前端开发服务器 | 3000 |
+
+**启动顺序：先启动后端，再启动前端**
+
+---
+
 ## 技术栈
 
 - **前端**: Vue 3 + Vite + Element Plus + Vue Router + Axios
@@ -35,7 +48,7 @@
 - 确认后房间状态变为空房
 - 自动完成订单记录
 
-### 历史订单查询（新增）
+### 历史订单查询
 - 查看所有历史订单记录
 - 支持按房间号或住客姓名搜索
 - 显示订单状态（在住/已退房）
@@ -56,7 +69,44 @@
 | 管理员 | admin | admin123 |
 | 前台接待 | reception | 123456 |
 
-## 运行步骤
+## 项目结构
+
+```
+0503-6/
+├── 启动后端.bat              # Windows 一键启动后端脚本
+├── 启动前端.bat              # Windows 一键启动前端脚本
+├── backend/                  # 后端项目（Spring Boot）
+│   ├── .mvn/wrapper/        # Maven Wrapper 配置（无需安装 Maven）
+│   ├── src/main/java/com/hotel/management/
+│   │   ├── config/          # 配置类
+│   │   ├── controller/      # 控制器
+│   │   ├── dto/             # 数据传输对象
+│   │   ├── entity/          # 实体类（User、Room、Order）
+│   │   ├── repository/      # 数据访问层
+│   │   ├── security/        # 安全相关（JWT）
+│   │   └── service/         # 业务逻辑层
+│   ├── src/main/resources/
+│   │   └── application.properties
+│   ├── mvnw.cmd              # Maven Wrapper Windows 脚本
+│   └── pom.xml
+├── frontend/                 # 前端项目（Vue 3）
+│   ├── src/
+│   │   ├── router/          # 路由配置
+│   │   ├── utils/           # 工具类（Axios 封装）
+│   │   ├── views/           # 页面组件
+│   │   │   ├── Login.vue    # 登录页
+│   │   │   ├── Dashboard.vue # 房态看板
+│   │   │   ├── Orders.vue   # 历史订单
+│   │   │   └── Rooms.vue    # 房间设置
+│   │   ├── App.vue
+│   │   └── main.js
+│   ├── index.html
+│   ├── vite.config.js       # Vite 配置（含代理）
+│   └── package.json
+└── README.md
+```
+
+## 详细运行步骤
 
 ### 1. 环境准备
 
@@ -73,7 +123,7 @@
 CREATE DATABASE hotel_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-如果数据库用户名或密码不是 `root/123456`，请修改 `backend/src/main/resources/application.properties` 文件中的数据库配置：
+如果数据库用户名或密码不是 `root/123456`，请修改 `backend/src/main/resources/application.properties` 文件：
 
 ```properties
 spring.datasource.username=你的用户名
@@ -82,35 +132,39 @@ spring.datasource.password=你的密码
 
 ### 3. 启动后端
 
-**Windows 环境（推荐，无需安装 Maven）：**
+**方式一：双击脚本（Windows 推荐）**
+- 直接双击 `启动后端.bat` 文件
+
+**方式二：命令行启动**
+
+打开命令行，进入 **backend 目录** 执行：
 
 ```cmd
+# Windows 命令行（无需安装 Maven）
 cd backend
-
-# 使用 Maven Wrapper 启动（自动下载 Maven，无需全局安装）
 mvnw.cmd spring-boot:run
 ```
 
-**如果已安装 Maven：**
-
-```bash
-cd backend
-mvn spring-boot:run
-```
-
-后端服务将在 `http://localhost:8080` 启动。
-
 **首次启动时会自动：**
 - 创建数据库表（users, rooms, orders）
-- 初始化 2 个默认用户（admin 和 reception）
+- 初始化默认用户：admin/admin123 和 reception/123456
 - 初始化 10 个示例房间（101-105, 201-205）
+
+后端服务启动成功后，访问 `http://localhost:8080` 确认端口正常。
 
 ### 4. 启动前端
 
-```bash
+**方式一：双击脚本（Windows 推荐）**
+- 直接双击 `启动前端.bat` 文件
+
+**方式二：命令行启动**
+
+打开命令行，进入 **frontend 目录** 执行：
+
+```cmd
 cd frontend
 
-# 安装依赖
+# 安装依赖（首次需要）
 npm install
 
 # 启动开发服务器
@@ -121,56 +175,10 @@ npm run dev
 
 ### 5. 访问系统
 
-打开浏览器访问 `http://localhost:3000`，使用默认账号登录即可。
+打开浏览器访问 `http://localhost:3000`，使用默认账号登录即可：
 
-## 项目结构
-
-```
-0503-6/
-├── backend/                         # 后端项目（Spring Boot）
-│   ├── .mvn/wrapper/               # Maven Wrapper 配置
-│   ├── src/main/java/com/hotel/management/
-│   │   ├── config/                 # 配置类
-│   │   │   ├── DataInitializer.java    # 数据初始化（自动创建默认用户和房间）
-│   │   │   ├── GlobalExceptionHandler.java  # 全局异常处理
-│   │   │   └── SecurityConfig.java     # 安全配置（CORS、权限控制）
-│   │   ├── controller/             # 控制器
-│   │   │   ├── AuthController.java     # 认证接口
-│   │   │   ├── OrderController.java    # 订单接口（新增）
-│   │   │   └── RoomController.java     # 房间接口
-│   │   ├── dto/                    # 数据传输对象
-│   │   ├── entity/                 # 实体类
-│   │   │   ├── Order.java              # 订单实体（新增）
-│   │   │   ├── Room.java
-│   │   │   └── User.java
-│   │   ├── repository/             # 数据访问层
-│   │   ├── security/               # 安全相关
-│   │   │   ├── JwtAuthenticationFilter.java  # JWT 认证过滤器
-│   │   │   └── JwtService.java          # JWT 服务
-│   │   └── service/                # 业务逻辑层
-│   │       └── impl/
-│   ├── src/main/resources/
-│   │   └── application.properties  # 应用配置
-│   ├── mvnw.cmd                    # Maven Wrapper Windows 脚本（新增）
-│   └── pom.xml                     # Maven 配置
-├── frontend/                        # 前端项目（Vue 3）
-│   ├── src/
-│   │   ├── router/                 # 路由配置
-│   │   │   └── index.js
-│   │   ├── utils/                  # 工具类
-│   │   │   └── request.js          # Axios 封装（自动携带 Token，新增）
-│   │   ├── views/                  # 页面组件
-│   │   │   ├── Login.vue           # 登录页
-│   │   │   ├── Dashboard.vue       # 房态看板
-│   │   │   ├── Orders.vue          # 历史订单（新增）
-│   │   │   └── Rooms.vue           # 房间设置
-│   │   ├── App.vue
-│   │   └── main.js
-│   ├── index.html
-│   ├── vite.config.js              # Vite 配置（含代理）
-│   └── package.json
-└── README.md
-```
+- **管理员账号**：admin / admin123（可看到"房间设置"入口）
+- **前台账号**：reception / 123456（只能看房态和订单）
 
 ## API 接口
 
@@ -179,63 +187,98 @@ npm run dev
 
 ### 房间接口
 - `GET /api/rooms` - 获取所有房间
-- `GET /api/rooms/{id}` - 获取单个房间
 - `POST /api/rooms` - 创建房间（管理员）
 - `PUT /api/rooms/{id}` - 修改房间房价（管理员）
 - `DELETE /api/rooms/{id}` - 删除房间（管理员）
 - `POST /api/rooms/{id}/check-in` - 办理入住
 - `POST /api/rooms/{id}/check-out` - 办理退房
 
-### 订单接口（新增）
+### 订单接口
 - `GET /api/orders` - 获取所有订单（支持 keyword 参数搜索）
-- `GET /api/orders/{id}` - 获取单个订单
 
-## 修复记录（2026-05-03）
+## 配置说明
 
-1. **添加 Maven Wrapper**
-   - 新增 `mvnw.cmd` 脚本，Windows 环境无需全局安装 Maven 即可运行
-   - 新增 `.mvn/wrapper/maven-wrapper.properties` 配置
+### 后端 CORS 跨域配置
 
-2. **修复安全配置**
-   - 添加 `@EnableMethodSecurity` 注解，启用方法级安全
-   - 确保 `@PreAuthorize` 注解正常工作
+`backend/src/main/java/com/hotel/management/config/SecurityConfig.java` 已配置：
 
-3. **添加全局异常处理**
-   - 新增 `GlobalExceptionHandler.java`
-   - 统一处理运行时异常、认证异常、权限异常
+```java
+configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000"));
+configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+configuration.setAllowCredentials(true);
+```
 
-4. **修复前端请求**
-   - 新增 `utils/request.js` 封装 Axios
-   - 自动携带 JWT Token
-   - 统一处理响应和错误
-   - 所有页面组件改用封装后的 request
+### 前端代理配置
 
-5. **新增历史订单功能**
-   - 后端：新增 `Order` 实体、`OrderRepository`、`OrderService`、`OrderController`
-   - 入住时自动创建订单，退房时自动完成订单
-   - 前端：新增 `Orders.vue` 订单列表页面
-   - 支持按房间号或住客姓名搜索
-   - 路由添加 `/orders` 路径
+`frontend/vite.config.js` 已配置代理：
 
-6. **跨域配置**
-   - 后端 `SecurityConfig` 已配置 CORS，允许 `http://localhost:3000` 访问
-   - 前端 Vite 配置代理，`/api` 请求自动转发到 `http://localhost:8080`
+```javascript
+proxy: {
+  '/api': {
+    target: 'http://localhost:8080',
+    changeOrigin: true
+  }
+}
+```
+
+### 数据持久化
+
+所有数据存储在 MySQL 数据库 `hotel_management` 中：
+- `users` 表：存储用户账号
+- `rooms` 表：存储房间信息和状态
+- `orders` 表：存储历史订单
+
+刷新页面或重启服务，数据不会丢失。
 
 ## 常见问题
 
-### Q1: 后端启动报错 "java.lang.ClassNotFoundException: com.mysql.cj.jdbc.Driver"
-A: 确保 MySQL 驱动已在 `pom.xml` 中配置，首次运行会自动下载依赖。
+### Q1: 后端启动报错 "JAVA_HOME not found"
+A: 请确保已安装 JDK 17 或更高版本，并配置了 JAVA_HOME 环境变量。
 
-### Q2: 前端访问后端接口跨域
+### Q2: 后端启动报错 "无法连接到数据库"
+A: 请确保：
+1. MySQL 服务已启动
+2. 已创建数据库 `hotel_management`
+3. `application.properties` 中的数据库用户名密码正确
+
+### Q3: 前端访问后端接口跨域
 A: 已配置两种方案：
-1. 前端 Vite 代理（开发环境）：`/api` 自动转发到后端
+1. 前端 Vite 代理：`/api` 自动转发到 `http://localhost:8080`
 2. 后端 CORS 配置：允许 `http://localhost:3000` 直接访问
 
-### Q3: 登录提示 "用户名或密码错误"
+### Q4: 登录提示 "用户名或密码错误"
 A: 确保：
 1. 数据库已创建 `hotel_management`
 2. 后端已成功启动并完成数据初始化
-3. 使用正确的账号密码：admin/admin123 或 reception/123456
+3. 使用正确的账号密码：
+   - admin / admin123（管理员）
+   - reception / 123456（前台）
 
-### Q4: Maven Wrapper 下载慢
-A: 可以手动下载 Maven 并配置环境变量，然后使用 `mvn` 命令代替 `mvnw.cmd`。
+### Q5: Maven Wrapper 下载慢
+A: 可以手动安装 Maven 并配置环境变量，然后使用 `mvn` 命令：
+
+```cmd
+cd backend
+mvn spring-boot:run
+```
+
+### Q6: 前端 npm install 慢
+A: 使用国内镜像源：
+
+```cmd
+npm config set registry https://registry.npmmirror.com
+npm install
+```
+
+## 版本记录
+
+### v1.0.0 (2026-05-03)
+- ✅ 完整的登录功能（管理员/前台两种角色）
+- ✅ 房态看板（绿色空房、蓝色住房）
+- ✅ 入住/退房功能
+- ✅ 历史订单查询（支持搜索）
+- ✅ 房间设置（管理员专属）
+- ✅ Maven Wrapper（无需安装 Maven）
+- ✅ CORS 跨域配置
+- ✅ 数据持久化到 MySQL
+- ✅ Windows 一键启动脚本
