@@ -7,6 +7,7 @@
         <el-tag type="primary" effect="dark" size="large" style="margin-left: 20px">住房: {{ occupiedCount }}</el-tag>
       </div>
       <div class="header-actions">
+        <el-button type="info" @click="goToOrders">历史订单</el-button>
         <el-button v-if="isAdmin" type="primary" @click="goToRooms">房间设置</el-button>
         <el-button type="danger" @click="logout">退出登录</el-button>
       </div>
@@ -87,7 +88,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import axios from 'axios'
+import request from '../utils/request'
 
 const router = useRouter()
 const rooms = ref([])
@@ -118,10 +119,10 @@ const occupiedCount = computed(() => rooms.value.filter(r => r.status === 'OCCUP
 
 const fetchRooms = async () => {
   try {
-    const response = await axios.get('/api/rooms')
+    const response = await request.get('/rooms')
     rooms.value = response.data.data
   } catch (error) {
-    ElMessage.error('获取房间列表失败')
+    console.error('获取房间列表失败:', error)
   }
 }
 
@@ -154,7 +155,7 @@ const submitCheckIn = async () => {
 
   submitting.value = true
   try {
-    await axios.post(`/api/rooms/${checkInForm.value.roomId}/check-in`, {
+    await request.post(`/rooms/${checkInForm.value.roomId}/check-in`, {
       guestName: checkInForm.value.guestName,
       phone: checkInForm.value.phone,
       nights: checkInForm.value.nights
@@ -163,7 +164,7 @@ const submitCheckIn = async () => {
     checkInVisible.value = false
     fetchRooms()
   } catch (error) {
-    ElMessage.error(error.response?.data?.message || '入住办理失败')
+    console.error('入住办理失败:', error)
   } finally {
     submitting.value = false
   }
@@ -172,12 +173,12 @@ const submitCheckIn = async () => {
 const submitCheckOut = async () => {
   submitting.value = true
   try {
-    await axios.post(`/api/rooms/${currentRoom.value.id}/check-out`)
+    await request.post(`/rooms/${currentRoom.value.id}/check-out`)
     ElMessage.success('退房办理成功')
     checkOutVisible.value = false
     fetchRooms()
   } catch (error) {
-    ElMessage.error(error.response?.data?.message || '退房办理失败')
+    console.error('退房办理失败:', error)
   } finally {
     submitting.value = false
   }
@@ -185,6 +186,10 @@ const submitCheckOut = async () => {
 
 const goToRooms = () => {
   router.push('/rooms')
+}
+
+const goToOrders = () => {
+  router.push('/orders')
 }
 
 const logout = () => {

@@ -28,10 +28,10 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElForm } from 'element-plus'
-import axios from 'axios'
+import { ElMessage } from 'element-plus'
+import request from '../utils/request'
 
 const router = useRouter()
 const loginFormRef = ref()
@@ -47,13 +47,20 @@ const rules = {
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 }
 
+onMounted(() => {
+  const token = localStorage.getItem('token')
+  if (token) {
+    router.push('/')
+  }
+})
+
 const handleLogin = async () => {
   const valid = await loginFormRef.value.validate().catch(() => false)
   if (!valid) return
 
   loading.value = true
   try {
-    const response = await axios.post('/api/auth/login', loginForm)
+    const response = await request.post('/auth/login', loginForm)
     const { token, role, username } = response.data.data
     
     localStorage.setItem('token', token)
@@ -63,7 +70,7 @@ const handleLogin = async () => {
     ElMessage.success('登录成功')
     router.push('/')
   } catch (error) {
-    ElMessage.error(error.response?.data?.message || '登录失败')
+    console.error('Login error:', error)
   } finally {
     loading.value = false
   }

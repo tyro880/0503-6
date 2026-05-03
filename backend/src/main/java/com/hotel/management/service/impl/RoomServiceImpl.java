@@ -3,6 +3,7 @@ package com.hotel.management.service.impl;
 import com.hotel.management.dto.CheckInRequest;
 import com.hotel.management.entity.Room;
 import com.hotel.management.repository.RoomRepository;
+import com.hotel.management.service.OrderService;
 import com.hotel.management.service.RoomService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import java.util.List;
 public class RoomServiceImpl implements RoomService {
 
     private final RoomRepository roomRepository;
+    private final OrderService orderService;
 
     @Override
     public List<Room> getAllRooms() {
@@ -74,7 +76,9 @@ public class RoomServiceImpl implements RoomService {
         room.setCheckoutDate(checkoutDate);
         room.setNights(request.getNights());
 
-        return roomRepository.save(room);
+        Room savedRoom = roomRepository.save(room);
+        orderService.createOrder(savedRoom);
+        return savedRoom;
     }
 
     @Override
@@ -85,6 +89,8 @@ public class RoomServiceImpl implements RoomService {
             throw new RuntimeException("房间为空房，无需退房");
         }
 
+        String roomNumber = room.getRoomNumber();
+        
         room.setStatus(Room.RoomStatus.EMPTY);
         room.setGuestName(null);
         room.setPhone(null);
@@ -92,6 +98,8 @@ public class RoomServiceImpl implements RoomService {
         room.setCheckoutDate(null);
         room.setNights(null);
 
-        return roomRepository.save(room);
+        Room savedRoom = roomRepository.save(room);
+        orderService.completeOrderByRoomNumber(roomNumber);
+        return savedRoom;
     }
 }

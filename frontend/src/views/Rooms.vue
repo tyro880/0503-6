@@ -68,7 +68,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import axios from 'axios'
+import request from '../utils/request'
 
 const router = useRouter()
 const rooms = ref([])
@@ -90,10 +90,10 @@ const roomRules = {
 
 const fetchRooms = async () => {
   try {
-    const response = await axios.get('/api/rooms')
+    const response = await request.get('/rooms')
     rooms.value = response.data.data
   } catch (error) {
-    ElMessage.error('获取房间列表失败')
+    console.error('获取房间列表失败:', error)
   }
 }
 
@@ -124,11 +124,11 @@ const handleDeleteRoom = (row) => {
     type: 'warning'
   }).then(async () => {
     try {
-      await axios.delete(`/api/rooms/${row.id}`)
+      await request.delete(`/rooms/${row.id}`)
       ElMessage.success('删除成功')
       fetchRooms()
     } catch (error) {
-      ElMessage.error(error.response?.data?.message || '删除失败')
+      console.error('删除失败:', error)
     }
   }).catch(() => {})
 }
@@ -140,12 +140,12 @@ const submitRoom = async () => {
   submitting.value = true
   try {
     if (isEdit.value) {
-      await axios.put(`/api/rooms/${roomForm.value.id}`, {
+      await request.put(`/rooms/${roomForm.value.id}`, {
         basePrice: roomForm.value.basePrice
       })
       ElMessage.success('修改成功')
     } else {
-      await axios.post('/api/rooms', {
+      await request.post('/rooms', {
         roomNumber: roomForm.value.roomNumber,
         basePrice: roomForm.value.basePrice
       })
@@ -154,7 +154,7 @@ const submitRoom = async () => {
     roomDialogVisible.value = false
     fetchRooms()
   } catch (error) {
-    ElMessage.error(error.response?.data?.message || '操作失败')
+    console.error('操作失败:', error)
   } finally {
     submitting.value = false
   }
